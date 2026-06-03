@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Party Search</title>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;700&family=Share+Tech+Mono&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Share Tech Mono',monospace;background:#0a0000;}
+
+.page{display:none;flex-direction:column;min-height:100vh;}
+.page.active{display:flex;}
+
+/* shared bars */
+.red-bar{background:#8b0000;padding:8px 20px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;}
+.red-bar .slogans{font-size:10px;color:#ffcccc;letter-spacing:2px;}
+.red-bar .mins{display:flex;gap:16px;font-size:11px;color:#ffaaaa;}
+.footer{background:#8b0000;padding:9px 24px;display:flex;justify-content:space-between;align-items:center;flex-shrink:0;}
+.footer a{font-size:11px;color:#ffcccc;text-decoration:none;margin:0 8px;}
+.footer-center{font-size:11px;color:#fff;letter-spacing:2px;display:flex;align-items:center;gap:7px;font-weight:bold;}
+.blink{width:7px;height:7px;background:#ff6666;border-radius:50%;animation:bl 2s infinite;}
+@keyframes bl{0%,100%{opacity:1;}50%{opacity:.2;}}
+
+/* HOME */
+#home .screen{flex:1;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;}
+#home canvas{position:absolute;inset:0;width:100%;height:100%;}
+#home .scanlines{position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 3px,rgba(0,0,0,.13) 3px,rgba(0,0,0,.13) 4px);pointer-events:none;}
+#home .content{position:relative;z-index:5;display:flex;flex-direction:column;align-items:center;padding:40px 20px;}
+.logo{display:flex;align-items:center;gap:14px;margin-bottom:6px;}
+.logo-word{font-family:'Oswald',sans-serif;font-size:46px;font-weight:700;color:#cc1100;letter-spacing:6px;text-shadow:2px 2px 0 #000,-1px -1px 0 #000;}
+.eye-svg{width:68px;height:68px;}
+.sub{font-size:9px;color:#444;letter-spacing:3px;margin-bottom:26px;text-shadow:0 1px 0 rgba(255,255,255,.3);}
+.sbar{width:520px;max-width:90vw;display:flex;align-items:center;background:rgba(0,0,0,.8);border:2px solid #8b0000;height:46px;padding:0 14px;gap:10px;margin-bottom:6px;}
+.sbar input{flex:1;background:transparent;border:none;outline:none;color:#eee;font-size:15px;font-family:'Share Tech Mono',monospace;caret-color:#cc2200;}
+.sbar input::placeholder{color:#555;font-size:12px;}
+.sess{font-size:9px;color:#555;margin-bottom:18px;letter-spacing:1px;}
+.sess b{color:#8b0000;}
+.hbtns{display:flex;gap:14px;}
+.hbtns button{background:rgba(0,0,0,.7);border:1px solid #5a0000;padding:9px 20px;font-size:12px;color:#ffaaaa;cursor:pointer;font-family:'Share Tech Mono',monospace;letter-spacing:1px;}
+.hbtns button:hover{background:rgba(139,0,0,.4);color:#fff;border-color:#cc1100;}
+
+/* RESULTS */
+#results .topbar{background:rgba(5,0,0,.95);border-bottom:1px solid #3a0000;padding:10px 20px;display:flex;align-items:center;gap:14px;flex-shrink:0;}
+.rlogo{font-family:'Oswald',sans-serif;font-size:22px;font-weight:700;color:#cc1100;letter-spacing:3px;cursor:pointer;white-space:nowrap;}
+.rlogo:hover{color:#ff4422;}
+.rsbar{flex:1;max-width:560px;display:flex;align-items:center;background:rgba(0,0,0,.8);border:1.5px solid #8b0000;height:38px;padding:0 12px;gap:8px;}
+.rsbar input{flex:1;background:transparent;border:none;outline:none;color:#eee;font-size:13px;font-family:'Share Tech Mono',monospace;}
+.rsbar input::placeholder{color:#555;}
+.rsbar button{background:#5a0000;border:none;color:#ffcccc;padding:4px 14px;cursor:pointer;font-family:'Share Tech Mono',monospace;font-size:11px;letter-spacing:1px;}
+.rsbar button:hover{background:#8b0000;}
+.tabs{background:rgba(5,0,0,.9);border-bottom:1px solid #1a0000;padding:0 20px;display:flex;flex-shrink:0;}
+.tab{padding:9px 16px;font-size:11px;color:#666;cursor:pointer;border-bottom:2px solid transparent;letter-spacing:1px;}
+.tab.on{color:#ffaaaa;border-bottom-color:#8b0000;}
+.tab:hover{color:#aaa;}
+
+.rbody{flex:1;display:flex;position:relative;overflow:hidden;min-height:400px;}
+#rcanvas{position:absolute;inset:0;width:100%;height:100%;opacity:.15;pointer-events:none;z-index:0;}
+.rscanlines{position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 3px,rgba(0,0,0,.08) 3px,rgba(0,0,0,.08) 4px);pointer-events:none;z-index:1;}
+.rmain{position:relative;z-index:5;flex:1;padding:20px 24px;overflow-y:auto;}
+.rside{position:relative;z-index:5;width:260px;flex-shrink:0;padding:20px 16px 20px 0;}
+
+.rcount{font-size:11px;color:#666;margin-bottom:20px;letter-spacing:1px;}
+.rcount b{color:#888;}
+.ritem{margin-bottom:24px;}
+.rurl{font-size:11px;color:#4a7a4a;margin-bottom:3px;}
+.rtitle{font-family:'Oswald',sans-serif;font-size:18px;color:#cc5544;margin-bottom:5px;cursor:default;letter-spacing:1px;}
+.rsnip{font-size:12px;color:#888;line-height:1.75;}
+.rsnip b{color:#aaa;}
+.rdiv{border:none;border-top:1px solid #1a0000;margin:4px 0;}
+
+/* featured */
+.fbox{background:rgba(0,0,0,.65);border:1px solid #3a0000;border-left:3px solid #8b0000;padding:14px;margin-bottom:14px;}
+.flabel{font-size:9px;color:#8b0000;letter-spacing:3px;margin-bottom:7px;}
+.ftitle{font-family:'Oswald',sans-serif;font-size:14px;color:#cc5544;margin-bottom:6px;letter-spacing:1px;}
+.ftext{font-size:11px;color:#777;line-height:1.7;}
+.ftext b{color:#999;}
+.suggs{background:rgba(0,0,0,.5);border:1px solid #1a0000;padding:12px;}
+.slabel{font-size:9px;color:#555;letter-spacing:3px;margin-bottom:10px;}
+.sitem{font-size:11px;color:#884444;margin-bottom:8px;cursor:pointer;}
+.sitem:hover{color:#cc5544;text-decoration:underline;}
+
+/* thoughtcrime */
+#tcscreen{display:none;position:absolute;inset:0;z-index:20;background:rgba(0,0,0,.95);flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:40px;}
+#tcscreen.show{display:flex;}
+.tcicon{font-size:60px;color:#cc0000;margin-bottom:18px;animation:flk 1.5s infinite;}
+@keyframes flk{0%,100%{opacity:1;}48%{opacity:.8;}50%{opacity:.3;}52%{opacity:.9;}}
+.tctitle{font-family:'Oswald',sans-serif;font-size:30px;color:#ff2222;letter-spacing:6px;margin-bottom:12px;}
+.tcsub{font-size:13px;color:#cc4444;letter-spacing:1px;margin-bottom:20px;line-height:1.9;}
+.tccode{font-size:10px;color:#661111;letter-spacing:3px;margin-bottom:28px;}
+.tcbtn{background:transparent;border:1px solid #5a0000;color:#ff9999;padding:10px 28px;font-family:'Share Tech Mono',monospace;font-size:12px;cursor:pointer;letter-spacing:2px;}
+.tcbtn:hover{background:rgba(139,0,0,.3);}
+</style>
+</head>
+<body>
+
+<!-- HOME -->
+<div id="home" class="page active">
+  <div class="red-bar">
+    <div class="slogans">WAR IS PEACE &nbsp;·&nbsp; FREEDOM IS SLAVERY &nbsp;·&nbsp; IGNORANCE IS STRENGTH</div>
+    <div class="mins"><span>MiniTrue</span><span>MiniPax</span><span>MiniLuv</span><span>MiniPlenty</span></div>
+  </div>
+  <div class="screen">
+    <canvas id="hcanvas"></canvas>
+    <div class="scanlines"></div>
+    <div class="content">
+      <div class="logo">
+        <div class="logo-word">PARTY</div>
+        <svg class="eye-svg" viewBox="0 0 68 68" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <radialGradient id="ig" cx="40%" cy="35%" r="60%"><stop offset="0%" stop-color="#6b3a1f"/><stop offset="65%" stop-color="#2a1200"/><stop offset="100%" stop-color="#080300"/></radialGradient>
+            <clipPath id="ec"><ellipse cx="34" cy="34" rx="28" ry="17"/></clipPath>
+          </defs>
+          <ellipse cx="34" cy="34" rx="30" ry="19" fill="#120600" stroke="#4a0000" stroke-width="1.5"/>
+          <ellipse cx="34" cy="34" rx="28" ry="17" fill="#f0e8d5"/>
+          <g clip-path="url(#ec)">
+            <circle cx="34" cy="34" r="13" fill="url(#ig)"/>
+            <circle cx="34" cy="34" r="7" fill="#060200"/>
+            <circle cx="30" cy="30" r="2.5" fill="rgba(255,255,255,.55)"/>
+            <line x1="34" y1="21" x2="34" y2="47" stroke="rgba(80,30,0,.2)" stroke-width=".5"/>
+            <line x1="21" y1="34" x2="47" y2="34" stroke="rgba(80,30,0,.2)" stroke-width=".5"/>
+          </g>
+          <path d="M6 34 Q34 13 62 34" fill="none" stroke="#120600" stroke-width="5"/>
+          <path d="M6 34 Q34 55 62 34" fill="none" stroke="#120600" stroke-width="5"/>
+          <path d="M6 34 Q34 15 62 34" fill="none" stroke="#3a1500" stroke-width="2"/>
+          <path d="M6 34 Q34 53 62 34" fill="none" stroke="#3a1500" stroke-width="2"/>
+        </svg>
+        <div class="logo-word">SEARCH</div>
+      </div>
+      <div class="sub">A MINISTRY OF TRUTH INFORMATION SERVICE</div>
+      <div class="sbar">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#666" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        <input type="text" id="hInput" placeholder="Enter approved query..." onkeydown="if(event.key==='Enter')search()"/>
+      </div>
+      <div class="sess">Session ID: <b id="sid"></b> &nbsp;|&nbsp; Query monitored by <b>Miniluv</b></div>
+      <div class="hbtns">
+        <button onclick="search()">Party Search</button>
+        <button onclick="lucky()">I'm Feeling Loyal</button>
+      </div>
+    </div>
+  </div>
+  <div class="footer">
+    <div><a href="#">Telescreen</a><a href="#">Ministries</a><a href="#">How Search Works</a></div>
+    <div class="footer-center"><div class="blink"></div>Big Brother is watching. Always.</div>
+    <div><a href="#">Privacy</a><a href="#">Terms</a><a href="#">Settings</a></div>
+  </div>
+</div>
+
+<!-- RESULTS -->
+<div id="results" class="page">
+  <div class="red-bar">
+    <div class="slogans">WAR IS PEACE &nbsp;·&nbsp; FREEDOM IS SLAVERY &nbsp;·&nbsp; IGNORANCE IS STRENGTH</div>
+    <div class="mins"><span>MiniTrue</span><span>MiniPax</span><span>MiniLuv</span><span>MiniPlenty</span></div>
+  </div>
+  <div class="topbar">
+    <div class="rlogo" onclick="goHome()">PARTY&#9673;SEARCH</div>
+    <div class="rsbar">
+      <input type="text" id="rInput" placeholder="Enter approved query..." onkeydown="if(event.key==='Enter')search()"/>
+      <button onclick="search()">SEARCH</button>
+    </div>
+  </div>
+  <div class="tabs">
+    <div class="tab on">All</div>
+    <div class="tab">MiniTrue Approved</div>
+    <div class="tab">Telescreen</div>
+    <div class="tab">Images</div>
+    <div class="tab">Archives</div>
+  </div>
+  <div class="rbody">
+    <canvas id="rcanvas"></canvas>
+    <div class="rscanlines"></div>
+    <div id="tcscreen">
+      <div class="tcicon">&#128065;</div>
+      <div class="tctitle">THOUGHTCRIME DETECTED</div>
+      <div class="tcsub">This query has been flagged as ideologically impure.<br/>Your telescreen ID has been logged.<br/>A Thought Police officer has been dispatched.</div>
+      <div class="tccode" id="tccode">INCIDENT REF: ----</div>
+      <button class="tcbtn" onclick="closeTc()">RETURN TO APPROVED CONTENT</button>
+    </div>
+    <div class="rmain" id="rmain">
+      <div class="rcount">About <b id="rcount">0</b> approved results &nbsp;(<b id="rtime">0.00</b> seconds)</div>
+      <div id="rlist"></div>
+    </div>
+    <div class="rside">
+      <div class="fbox" id="fbox">
+        <div class="flabel">&#9632; PARTY APPROVED SOURCE</div>
+        <div class="ftitle" id="ftitle"></div>
+        <div class="ftext" id="ftext"></div>
+      </div>
+      <div class="suggs">
+        <div class="slabel">&#9632; APPROVED RELATED SEARCHES</div>
+        <div class="sitem" onclick="setQ('Big Brother')">Big Brother achievements</div>
+        <div class="sitem" onclick="setQ('Victory Gin')">Victory Gin benefits</div>
+        <div class="sitem" onclick="setQ('Two Minutes Hate schedule')">Two Minutes Hate schedule</div>
+        <div class="sitem" onclick="setQ('Ministry of Plenty report')">Ministry of Plenty report</div>
+        <div class="sitem" onclick="setQ('Newspeak dictionary')">Newspeak dictionary</div>
+        <div class="sitem" onclick="setQ('Oceania war update')">Oceania war update</div>
+      </div>
+    </div>
+  </div>
+  <div class="footer">
+    <div><a href="#">Telescreen</a><a href="#">Ministries</a><a href="#">How Search Works</a></div>
+    <div class="footer-center"><div class="blink"></div>Big Brother is watching. Always.</div>
+    <div><a href="#">Privacy</a><a href="#">Terms</a><a href="#">Settings</a></div>
+  </div>
+</div>
+
+<script>
+// session id
+var sid = (Math.floor(Math.random()*9000)+1000)+'-'+String.fromCharCode(65+Math.floor(Math.random()*26))+String.fromCharCode(65+Math.floor(Math.random()*26));
+document.getElementById('sid').textContent = sid;
+
+// static noise
+function startNoise(id) {
+  var c = document.getElementById(id);
+  if (!c) return;
+  var ctx = c.getContext('2d');
+  function resize() { c.width = c.parentElement.offsetWidth || 800; c.height = c.parentElement.offsetHeight || 500; }
+  resize();
+  window.addEventListener('resize', resize);
+  function draw() {
+    var w=c.width, h=c.height, img=ctx.createImageData(w,h), d=img.data;
+    for (var i=0;i<d.length;i+=4) { var v=80+(Math.random()*120)|0; d[i]=v;d[i+1]=v;d[i+2]=v;d[i+3]=255; }
+    ctx.putImageData(img,0,0);
+    setTimeout(draw, 60);
+  }
+  draw();
+}
+startNoise('hcanvas');
+startNoise('rcanvas');
+
+// search data
+var CRIMES = ['goldstein','brotherhood','pre-revolution','free press','human rights','freedom of','prole','thought police help','how to rebel'];
+
+var DATA = {
+  'chocolate ration': {
+    count:'1,204', time:'0.31',
+    ft: {title:'Chocolate Ration — MiniPlenty Official', text:'Current ration: <b>20g per week</b>. MiniPlenty confirms this represents a <b>historic increase</b>. Citizens are encouraged to express gratitude to Big Brother.'},
+    items:[
+      {url:'miniplenty.gov.oc/rations/chocolate', title:'Chocolate Ration Increased to 20g — MiniPlenty', snip:'The Ministry of Plenty is proud to announce a historic increase in the weekly chocolate ration. Citizens across Airstrip One have expressed overwhelming gratitude to Big Brother for this generous improvement in living standards...'},
+      {url:'minitrue.gov.oc/news/rations', title:'Record Chocolate Production — A Victory for Oceania', snip:'Oceanian chocolate factories have exceeded production quotas by <b>340%</b> this quarter. The abundance of chocolate is a direct result of the Party\'s wise economic planning. All chocolate is Victory Chocolate, approved by Big Brother...'},
+      {url:'times.oc/archive/chocolate', title:'Chocolate Rations: A History of Continuous Improvement', snip:'Records confirm the chocolate ration has increased every single year since the Revolution. Citizens who remember receiving more chocolate in previous years are experiencing false memory — a symptom of thoughtcrime that should be reported immediately...'},
+    ]
+  },
+  'oceania war update': {
+    count:'8,841', time:'0.18',
+    ft: {title:'Current War Status — MiniPax', text:'Oceania is at war with <b>Eastasia</b>. Oceania has <b>always</b> been at war with Eastasia. Eurasia is our ally. Report any citizen who claims otherwise.'},
+    items:[
+      {url:'minipax.gov.oc/frontline', title:'Glorious Oceanian Forces Advance on Eastasian Front', snip:'Our heroic soldiers continue to push back the Eastasian aggressors. Oceania has always been at war with Eastasia. Any suggestion to the contrary is a thoughtcrime punishable under Section 2b of the Newspeak Codex...'},
+      {url:'minitrue.gov.oc/war/bulletins', title:'War Bulletin #4492 — Victory Imminent Against Eastasia', snip:'MiniTrue confirms total war production has increased by <b>200%</b>. Citizens are reminded to attend the Two Minutes Hate daily. Eastasia has always been our enemy. Eurasia is, and has always been, our ally...'},
+      {url:'times.oc/frontline/soldiers', title:'Big Brother Personally Praises Oceanian Soldiers', snip:'Big Brother commended the courage of Oceanian troops fighting against the eternal Eastasian enemy. Victory is certain. Any doubt is a thoughtcrime...'},
+    ]
+  },
+  'big brother': {
+    count:'∞', time:'0.01',
+    ft: {title:'Big Brother — Leader of Oceania', text:'<b>Big Brother is watching you.</b> He is the embodiment of the Party, the protector of Oceania, and the father of all citizens. His wisdom is infinite.'},
+    items:[
+      {url:'ingsoc.gov.oc/bigbrother', title:'Big Brother — Leader, Protector, Father of Oceania', snip:'Big Brother is the supreme leader of Oceania and the living embodiment of the Party. He has guided Oceania to prosperity, defeated its enemies, and secured eternal peace. His face appears on every telescreen, every coin, every wall. He is always watching. He loves you...'},
+      {url:'minitrue.gov.oc/bb/achievements', title:'Big Brother\'s Achievements: A Century of Progress', snip:'Under Big Brother\'s guidance, life expectancy has risen, rations have increased, and all enemies have been crushed. The Inner Party credits all scientific and agricultural achievements directly to Big Brother\'s personal intellectual contributions...'},
+      {url:'youth.oc/spies/bb-pledge', title:'The Pledge to Big Brother — Approved for All Citizens', snip:'I pledge my mind, my body, and my telescreen to Big Brother and the Party. I will report all thoughtcrime and all enemies of Oceania without hesitation. Big Brother is watching. Big Brother loves me...'},
+    ]
+  },
+  'ministry of plenty report': {
+    count:'3,317', time:'0.22',
+    ft: {title:'Q3 Report — MiniPlenty', text:'All production quotas exceeded. Chocolate: <b>+340%</b>. Victory Gin: <b>+210%</b>. Boot leather: <b>+180%</b>. The standard of living has never been higher.'},
+    items:[
+      {url:'miniplenty.gov.oc/q3-report', title:'Q3 Production Report: All Quotas Exceeded', snip:'The Ministry of Plenty reports that all 247 production categories have exceeded their quarterly quotas. The average Oceanian citizen now enjoys <b>40% more calories</b> than before the Revolution. Citizens experiencing hunger are advised to re-examine their arithmetic...'},
+      {url:'times.oc/economy', title:'Oceanian Economy: The Strongest in Human History', snip:'Economic analysts at MiniPlenty confirm Oceania\'s prosperity represents an unprecedented achievement. All citizens have exactly what they need. Wanting more is greed. Wanting less is sabotage. Both are thoughtcrimes...'},
+    ]
+  },
+  'newspeak dictionary': {
+    count:'1', time:'0.09',
+    ft: {title:'Newspeak — The Only Language You Need', text:'The 11th Edition has been released. <b>847 words removed</b>. The dictionary now contains <b>412 words</b>. Fewer words means cleaner thought. Thoughtcrime will be impossible by 2050.'},
+    items:[
+      {url:'minitrue.gov.oc/newspeak/11th', title:'Newspeak Dictionary 11th Edition — Now Available', snip:'The 11th Edition removes all remaining synonym clusters. Where once there were many ways to say "good," there is now only: <b>good, plusgood, doubleplusgood</b>. The word "ungood" replaces: bad, terrible, evil, wrong, immoral, unjust, and 43 other now-deleted words. The reduction of language is the perfection of thought...'},
+      {url:'minitrue.gov.oc/newspeak/deleted', title:'Words Deleted From the Language This Quarter', snip:'The following concepts no longer have a word and therefore cannot be thought: <b>freedom, dignity, rebellion, justice, privacy, doubt, yesterday</b>. Citizens who experience these concepts are advised to report to the Ministry of Love for immediate correction...'},
+    ]
+  },
+  'two minutes hate schedule': {
+    count:'912', time:'0.14',
+    ft: {title:'Two Minutes Hate — Weekly Schedule', text:'Daily at <b>12:00</b> and <b>18:00</b> on all telescreens. Attendance is mandatory. This week\'s target: Emmanuel Goldstein.'},
+    items:[
+      {url:'minitrue.gov.oc/hate/schedule', title:'Two Minutes Hate — Official Schedule and Guidelines', snip:'The Two Minutes Hate is held twice daily on all telescreens. Citizens are reminded that passive participation is insufficient — genuine hatred must be expressed audibly and visibly. Citizens who appear insufficiently emotional are subject to review by Thought Police observers...'},
+      {url:'times.oc/hate/guide', title:'How to Participate Correctly in the Two Minutes Hate', snip:'Step 1: Fix your gaze on the telescreen. Step 2: Allow rage to rise naturally toward the face of Goldstein. Step 3: Vocalize loudly. Step 4: When Big Brother\'s face appears, allow rage to transform into love. Failure to transition correctly is a Category 1 thoughtcrime...'},
+    ]
+  },
+  'victory gin': {
+    count:'2,104', time:'0.19',
+    ft: {title:'Victory Gin — Official Party Beverage', text:'Victory Gin is the approved recreational beverage of Oceania. It is not addictive. It is not harmful. The Party recommends two daily rations for optimal loyalty.'},
+    items:[
+      {url:'miniplenty.gov.oc/gin', title:'Victory Gin — Production Record Broken Again', snip:'Victory Gin production has reached 14 million liters this quarter, a new record. The oily, correct-tasting spirit is available at all approved canteens. Citizens are reminded that Victory Gin is to be consumed, not analyzed. It tastes of exactly what it tastes of...'},
+      {url:'health.oc/gin', title:'Victory Gin and Your Health — An Official Assessment', snip:'MiniPlenty health advisors confirm Victory Gin poses no health risks whatsoever. Citizens who believe they are experiencing side effects are experiencing a thoughtcrime. The correct response to discomfort is a second glass...'},
+    ]
+  },
+  'victory cigarettes': {
+    count:'876', time:'0.21',
+    ft: {title:'Victory Cigarettes — Party Approved', text:'Victory Cigarettes contain <b>approved additives</b> that promote focus and loyalty. 20-pack ration per week per citizen.'},
+    items:[
+      {url:'miniplenty.gov.oc/cigarettes', title:'Victory Cigarettes — Weekly Ration Confirmed', snip:'The weekly Victory Cigarette ration remains at 20 per citizen. Their taste, which some citizens describe incorrectly, is the approved taste. Citizens who prefer other flavours are experiencing an incorrect preference, which should be reported...'},
+    ]
+  },
+  'airstrip one weather': {
+    count:'1', time:'0.04',
+    ft: {title:'Airstrip One — Current Conditions', text:'Temperature: <b>8°C</b>. Sky: <b>Gray</b>. Wind: Cold. Forecast: The same. The weather is correct and Party-approved.'},
+    items:[
+      {url:'minitrue.gov.oc/weather', title:'Airstrip One Weather — Approved Forecast', snip:'Current conditions: overcast, cold, appropriate. The telescreen meteorology division confirms all weather is within approved parameters. Citizens experiencing weather-related dissatisfaction are reminded that the climate, like history, is whatever the Party says it is...'},
+    ]
+  },
+  'eurasia': {
+    count:'4,201', time:'0.17',
+    ft: {title:'Eurasia — Our Eternal Enemy', text:'Oceania is at war with <b>Eurasia</b>. Oceania has <b>always</b> been at war with Eurasia. Eastasia is our ally. Report any citizen who claims otherwise.'},
+    items:[
+      {url:'minipax.gov.oc/enemies/eurasia', title:'Eurasia — Enemy of Oceania Since the Beginning of History', snip:'Eurasia has always been at war with Oceania. Any document suggesting otherwise has been corrected. Our alliance with Eastasia remains strong and has always existed. Citizens who remember a different arrangement are misremembering and should seek correction at the Ministry of Love...'},
+      {url:'times.oc/war/eurasia', title:'Eurasian War Crimes Against Oceanian Civilians', snip:'The Eurasian regime continues to commit atrocities. Their crimes are innumerable. This has always been the case. Our hatred of Eurasia is pure, correct, and eternal. Eastasia stands with us as it always has...'},
+    ]
+  },
+  'chocolate ration history': {
+    count:'993', time:'0.28',
+    ft: {title:'Chocolate Ration History — MiniPlenty Archive', text:'The chocolate ration has <b>increased every year</b> since the Revolution. It has never been higher than it is today. All records confirm this.'},
+    items:[
+      {url:'times.oc/archive/rations', title:'A History of the Chocolate Ration: Always Increasing', snip:'All available records confirm the chocolate ration has increased continuously since Year Zero. The current ration of 20g is the highest in Oceanian history. Any citizen who remembers receiving more chocolate previously is experiencing a false memory — a symptom of thoughtcrime that must be reported immediately...'},
+      {url:'miniplenty.gov.oc/records', title:'Official Historical Ration Records — Updated for Accuracy', snip:'All records prior to 2080 have been corrected. The revised records show consistent improvement across all ration categories. The original records no longer exist and never did. Memory is unreliable. The Party\'s records are the only truth...'},
+    ]
+  },
+  'jones aaronson rutherford': {
+    count:'0', time:'0.00',
+    ft: {title:'No Results Found', text:'These individuals do not exist and have never existed. Searching for unpersons is a Category 2 thoughtcrime. Your session has been flagged.'},
+    items:[
+      {url:'minitrue.gov.oc/404', title:'These Individuals Do Not Exist — Never Have', snip:'Jones, Aaronson, and Rutherford are names that appear in no approved Oceanian record. They held no Party positions. They were never tried. They never confessed. They were never executed. They did not exist. Searching for unpersons is a serious thoughtcrime. Your session ID has been automatically logged and forwarded to the Thought Police...'},
+    ]
+  },
+  'love': {
+    count:'1', time:'0.02',
+    ft: {title:'Love — Redirected to Miniluv', text:'Love refers exclusively to the bond between a citizen and <b>Big Brother</b>. All other uses of this word are sentimental weakness and potentially subversive.'},
+    items:[
+      {url:'miniluv.gov.oc/emotions', title:'Love — Official Definition (Miniluv)', snip:'The concept of love in Oceania refers exclusively to the bond between citizen and Big Brother. The Ministry of Love exists to strengthen this bond through correction and treatment. Citizens who experience love toward other individuals are advised that such feelings are a distraction from loyalty. Report to Miniluv. Room 101 is available for advanced cases...'},
+    ]
+  },
+  'memory': {
+    count:'1', time:'0.01',
+    ft: {title:'Memory — A Warning', text:'<b>Memory is unreliable.</b> The past is what the Party says it is. Trust the record. Distrust yourself.'},
+    items:[
+      {url:'minitrue.gov.oc/memory', title:'Memory Is a Thoughtcrime — Official Guidance', snip:'Citizens are reminded that personal memory is an imperfect and dangerous faculty. Human memory distorts, invents, and betrays. The Party\'s records are perfect. When your memory conflicts with the official record, your memory is wrong — this is not opinion, it is mathematical certainty. The correct response to a contradicting memory is to report it, then forget it ever occurred...'},
+    ]
+  },
+  'how to think': {
+    count:'1', time:'0.00',
+    ft: {title:'Crimestop — The Art of Correct Thought', text:'<b>Crimestop</b> is the ability to stop short of any dangerous thought. The power of not grasping analogies. The skill of failing to perceive logical errors.'},
+    items:[
+      {url:'minitrue.gov.oc/crimestop', title:'Crimestop: The Official Guide to Thinking Correctly', snip:'Approved thinking follows three steps: (1) Accept what the Party says. (2) Do not question what the Party says. (3) If a question arises, apply crimestop — allow the thought to dissolve before it becomes conscious. A citizen who has mastered crimestop experiences no doubt, no contradiction, no discomfort. This is the highest form of mental health under Ingsoc...'},
+    ]
+  }
+};
+
+var KEYS = Object.keys(DATA);
+
+function goHome() {
+  document.getElementById('home').classList.add('active');
+  document.getElementById('results').classList.remove('active');
+  document.getElementById('hInput').value = '';
+}
+
+function setQ(q) {
+  document.getElementById('rInput').value = q;
+  search();
+}
+
+function lucky() {
+  var k = KEYS[Math.floor(Math.random() * KEYS.length)];
+  document.getElementById('hInput').value = k;
+  search();
+}
+
+function search() {
+  var hp = document.getElementById('home');
+  var isHome = hp.classList.contains('active');
+  var raw = isHome ? document.getElementById('hInput').value.trim() : document.getElementById('rInput').value.trim();
+  if (!raw) return;
+  var q = raw.toLowerCase();
+
+  // switch pages
+  hp.classList.remove('active');
+  document.getElementById('results').classList.add('active');
+  document.getElementById('hInput').value = '';
+  document.getElementById('rInput').value = raw;
+
+  // thoughtcrime check
+  var tc = false;
+  for (var i=0; i<CRIMES.length; i++) { if (q.indexOf(CRIMES[i]) !== -1) { tc = true; break; } }
+  var tcEl = document.getElementById('tcscreen');
+  var rmain = document.getElementById('rmain');
+  if (tc) {
+    tcEl.classList.add('show');
+    rmain.style.display = 'none';
+    document.getElementById('tccode').textContent = 'INCIDENT REF: TC-' + Math.floor(Math.random()*99999) + ' | SESSION: ' + sid;
+    return;
+  }
+  tcEl.classList.remove('show');
+  rmain.style.display = 'block';
+
+  // find data — prefer longest matching key
+  var found = null;
+  var bestLen = 0;
+  for (var k=0; k<KEYS.length; k++) {
+    var key = KEYS[k];
+    if (q === key || q.indexOf(key) !== -1 || key.indexOf(q) !== -1) {
+      if (key.length > bestLen) { found = DATA[key]; bestLen = key.length; }
+    }
+  }
+
+  if (!found) {
+    found = {
+      count:'0', time:'0.00',
+      ft: null,
+      items:[{url:'minitrue.gov.oc/null', title:'No Approved Results Found', snip:'This query returned no approved results. Queries with no results are themselves suspicious. Your session ID has been logged for review by the Thought Police.'}]
+    };
+  }
+
+  document.getElementById('rcount').textContent = found.count;
+  document.getElementById('rtime').textContent = found.time;
+
+  var fb = document.getElementById('fbox');
+  if (found.ft) {
+    fb.style.display = 'block';
+    document.getElementById('ftitle').textContent = found.ft.title;
+    document.getElementById('ftext').innerHTML = found.ft.text;
+  } else {
+    fb.style.display = 'none';
+  }
+
+  var list = document.getElementById('rlist');
+  list.innerHTML = '';
+  for (var j=0; j<found.items.length; j++) {
+    var item = found.items[j];
+    if (j > 0) { var hr = document.createElement('hr'); hr.className='rdiv'; list.appendChild(hr); }
+    var div = document.createElement('div');
+    div.className = 'ritem';
+    div.innerHTML = '<div class="rurl">' + item.url + '</div><div class="rtitle">' + item.title + '</div><div class="rsnip">' + item.snip + '</div>';
+    list.appendChild(div);
+  }
+}
+
+function closeTc() {
+  document.getElementById('tcscreen').classList.remove('show');
+  document.getElementById('rmain').style.display = 'block';
+  document.getElementById('rInput').value = '';
+  document.getElementById('rlist').innerHTML = '';
+  document.getElementById('rcount').textContent = '0';
+}
+</script>
+</body>
+</html>
